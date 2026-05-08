@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paramètres</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <!-- Custom title bar -->
+  <div id="titlebar">
+    <span id="titlebar-text">Paramètres</span>
+    <button id="btn-close" aria-label="Fermer">&times;</button>
+  </div>
+
+  <div id="content">
+    <!-- Shortcut -->
+    <div class="field">
+      <label for="select-shortcut">
+        <span class="label-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2" ry="2"/><path d="M6 8h.001M10 8h.001M14 8h.001M18 8h.001M8 12h.001M12 12h.001M16 12h.001M7 16h10"/></svg>
+        </span>
+        Raccourci clavier
+      </label>
+      <div class="custom-select" id="select-shortcut" data-value="Ctrl+Alt">
+        <div class="custom-select-trigger">
+          <span class="custom-select-text">Ctrl + Alt</span>
+          <svg class="custom-select-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="custom-select-options">
+          <div class="custom-select-option" data-value="Ctrl+Win">Ctrl + Win</div>
+          <div class="custom-select-option" data-value="Ctrl+Space">Ctrl + Space</div>
+          <div class="custom-select-option" data-value="Ctrl+Alt">Ctrl + Alt</div>
+          <div class="custom-select-option" data-value="Ctrl+Shift">Ctrl + Shift</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- API Key -->
+    <div class="field">
+      <label for="input-api-key">
+        <span class="label-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        </span>
+        Clé API Groq
+      </label>
+      <div class="input-group">
+        <input id="input-api-key" type="password" placeholder="gsk_..." spellcheck="false" autocomplete="off">
+        <button id="btn-toggle-key" class="icon-btn" aria-label="Afficher / Masquer" type="button">
+          <svg id="icon-eye" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <svg id="icon-eye-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+            <line x1="1" y1="1" x2="23" y2="23"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Formatting toggle -->
+    <div class="field">
+      <label>
+        <span class="label-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+        </span>
+        Formatage intelligent
+      </label>
+      <div class="toggle-row">
+        <label class="toggle-switch">
+          <input type="checkbox" id="toggle-formatting">
+          <span class="toggle-slider"></span>
+        </label>
+        <span class="toggle-label" id="formatting-status">Activé</span>
+      </div>
+    </div>
+
+    <!-- Language -->
+    <div class="field">
+      <label for="select-lang">
+        <span class="label-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </span>
+        Langue de transcription
+      </label>
+      <div class="custom-select" id="select-lang" data-value="fr">
+        <div class="custom-select-trigger">
+          <span class="custom-select-text">Français</span>
+          <svg class="custom-select-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="custom-select-options">
+          <div class="custom-select-option" data-value="fr">Français</div>
+          <div class="custom-select-option" data-value="en">English</div>
+          <div class="custom-select-option" data-value="es">Español</div>
+          <div class="custom-select-option" data-value="de">Deutsch</div>
+          <div class="custom-select-option" data-value="it">Italiano</div>
+          <div class="custom-select-option" data-value="pt">Português</div>
+          <div class="custom-select-option" data-value="ja">日本語</div>
+          <div class="custom-select-option" data-value="zh">中文</div>
+          <div class="custom-select-option" data-value="ko">한국어</div>
+          <div class="custom-select-option" data-value="ar">العربية</div>
+          <div class="custom-select-option" data-value="auto">Auto-détection</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div id="footer">
+    <button id="btn-cancel" class="btn-secondary" type="button">Annuler</button>
+    <button id="btn-save" class="btn-primary" type="button">Sauvegarder</button>
+  </div>
+
+  <script src="settings-renderer.js"></script>
+</body>
+</html>

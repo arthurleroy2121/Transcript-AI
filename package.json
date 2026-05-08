@@ -1,0 +1,47 @@
+{
+  "name": "transcript-ia",
+  "version": "1.0.0",
+  "description": "Outil de dictée vocale instantanée avec transcription IA",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node launch.js",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac"
+  },
+  "dependencies": {
+    "@nut-tree-fork/nut-js": "^4.2.6",
+    "dotenv": "^16.4.7",
+    "uiohook-napi": "^1.5.4"
+  },
+  "devDependencies": {
+    "electron": "^35.1.2",
+    "electron-builder": "^26.0.12",
+    "electron-rebuild": "^3.2.9"
+  },
+  "build": {
+    "appId": "com.transcript-ia.app",
+    "productName": "Transcript IA",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "launch.js",
+      ".env"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/tray-icon.png"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "assets/tray-icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "allowToChangeInstallationDirectory": false
+    }
+  }
+}
