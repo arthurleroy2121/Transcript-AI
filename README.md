@@ -1,112 +1,189 @@
-# Transcript IA
+# Transcript IA — Voice Dictation, Anywhere
 
-Application de bureau (Electron) pour la dictée vocale instantanée sur Windows et macOS. Maintenez un raccourci clavier pour dicter — le texte transcrit est automatiquement tapé à la position de votre curseur, dans n'importe quelle application.
+> Hold a shortcut. Speak. The text appears in your active application — no copy-paste, no window switching.
 
-## Fonctionnalités
+A desktop app (Electron) for instant voice dictation on **Windows** and **macOS**. Whisper large-v3 via Groq. Cursor injection. 11 languages.
 
-- **Raccourcis clavier globaux** — 4 combinaisons au choix : Ctrl+Alt, Ctrl+Win, Ctrl+Space, Ctrl+Shift
-- **Transcription vocale (STT)** — Whisper large-v3 via Groq (défaut) ou OpenRouter
-- **Formatage intelligent** — LLM optionnel qui convertit la ponctuation dictée (« point », « virgule »), formate les nombres, dates, et détecte la structure (email, liste, paragraphe)
-- **Injection automatique** — le texte est collé au curseur actif via clipboard + simulation Ctrl+V (fallback PowerShell)
-- **Visualisation temps réel** — forme d'onde animée (canvas) réagissant à la voix
-- **11 langues** — français, anglais, espagnol, allemand, italien, portugais, japonais, chinois, coréen, arabe + auto-détection
-- **Filtrage des hallucinations** — suppression des faux positifs Whisper sur silence (« merci », « sous-titres »…)
-- **Barre des tâches** — icône system tray avec menu contextuel
-- **Fenêtre de paramètres** — GUI intégrée pour langue, raccourci, clé API, formatage
-- **Préservation du presse-papiers** — le contenu original est restauré après injection
+---
 
-## Installation
+## What it does
 
-**Prérequis :** Node.js 18+, npm
+Transcript IA sits between your voice and any open application:
+
+1. **Hold** your chosen keyboard shortcut — the floating overlay appears with a live waveform
+2. **Speak** into your microphone — the waveform reacts in real time
+3. **Release** — audio is sent to Whisper, transcribed, then (optionally) formatted by an LLM
+4. **Text is injected** automatically at your cursor position
+
+Works in Word, VS Code, the browser, a terminal, or any text field.
+
+---
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                   Main process (main.js)                │
+│                                                         │
+│  shortcut.js          config.js          tray + GUI     │
+│  (uiohook-napi)  →   (config.json)   →  (settings.html) │
+│       │                                                 │
+│       ▼                                                 │
+│  renderer.js  ──── Web Audio API ──── Canvas waveform   │
+│       │                                                 │
+│       ▼                                                 │
+│  stt-service.js  ──→  Groq API (Whisper large-v3)       │
+│                   └─→  OpenRouter (fallback)            │
+│       │                                                 │
+│       ▼                                                 │
+│  formatting-service.js  ──→  LLM (llama-3.3-70b)       │
+│       │                      punctuation, dates, struct │
+│       ▼                                                 │
+│  keyboard-inject.js  ──→  clipboard + Ctrl+V            │
+│                        └─→  PowerShell (fallback Win)   │
+└─────────────────────────────────────────────────────────┘
+```
+
+Each module has a strict single responsibility. A Graphify knowledge graph (`graphify-out/`) maps inter-module relationships so AI agents can navigate the codebase without scanning every file.
+
+---
+
+## Features
+
+**Dictation & transcription**
+- Whisper large-v3 via Groq (default) or OpenRouter
+- 11 languages: French, English, Spanish, German, Italian, Portuguese, Japanese, Chinese, Korean, Arabic + auto-detection
+- Whisper hallucination filtering on silence (removes false positives like "thank you", "subtitles"…)
+
+**Smart formatting (optional LLM pass)**
+- Converts spoken punctuation: "period", "comma", "new line"
+- Formats numbers, dates, and document structure (email, list, paragraph)
+- Powered by llama-3.3-70b-versatile via Groq
+
+**Injection & OS**
+- Injects at the active cursor via clipboard + Ctrl+V simulation
+- PowerShell fallback on Windows
+- Original clipboard content is restored after injection
+- 4 shortcuts to choose from: `Ctrl+Alt`, `Ctrl+Win`, `Ctrl+Space`, `Ctrl+Shift`
+
+**Interface**
+- Floating overlay with animated canvas waveform reacting to your voice
+- System tray icon with context menu
+- Built-in settings GUI (language, shortcut, API key, formatting toggle)
+- Settings persisted in `config.json` (userData), taking priority over `.env`
+
+---
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Desktop framework | Electron 35 |
+| OS shortcuts | uiohook-napi (OS-level keyboard hooks) |
+| Text injection | @nut-tree-fork/nut-js + clipboard + PowerShell |
+| STT | Groq API → Whisper large-v3 |
+| LLM formatting | Groq API → llama-3.3-70b-versatile |
+| Alternate STT | OpenRouter API → Whisper |
+| Visualization | Web Audio API + Canvas |
+| Codebase graph | Graphify (`graphify-out/`) |
+
+---
+
+## Quick start
+
+### Prerequisites
+
+- Node.js ≥ 18
+- A [Groq](https://console.groq.com) API key (free) or [OpenRouter](https://openrouter.ai)
+
+### Install
 
 ```bash
-git clone <url-du-repo>
-cd transcript-ia
+git clone https://github.com/arthurleroy2121/Transcript-AI.git
+cd Transcript-AI
 npm install
 ```
 
-Copiez `.env.example` en `.env` et renseignez votre clé API :
+Copy `.env.example` to `.env` and fill in your key:
 
 ```bash
 cp .env.example .env
 ```
 
-Obtenez une clé gratuite sur [console.groq.com](https://console.groq.com) ou [openrouter.ai](https://openrouter.ai).
-
-> **⚠️ Ne committez jamais votre fichier `.env`** — il contient vos clés API.
-
-## Configuration
-
-### Variables d'environnement (.env)
-
-| Variable | Défaut | Description |
-|---|---|---|
-| `STT_PROVIDER` | `groq` | Provider STT : `groq` ou `openrouter` |
-| `GROQ_API_KEY` | — | Clé API Groq |
-| `OPENROUTER_API_KEY` | — | Clé API OpenRouter (si provider = openrouter) |
-| `STT_MODEL` | `whisper-large-v3` | Modèle Whisper utilisé |
-| `STT_LANGUAGE` | `fr` | Code langue ISO (fr, en, es, de…) |
-
-### Paramètres GUI
-
-La fenêtre de paramètres (accessible depuis le tray ou l'icône engrenage) permet de modifier :
-- Langue de transcription
-- Raccourci clavier
-- Clé API
-- Activation/désactivation du formatage intelligent
-
-Ces réglages sont persistés dans `config.json` (dossier userData) et prennent le pas sur les valeurs `.env`.
-
-## Utilisation
-
-1. **Lancez l'application** — `npm start` → l'icône apparaît dans la barre des tâches
-2. **Maintenez le raccourci** (ex. Ctrl+Alt) — l'overlay flottant s'affiche avec la forme d'onde
-3. **Parlez dans votre micro** — les ondes réagissent en temps réel
-4. **Relâchez les touches** — l'audio est envoyé à l'API Whisper, transcrit, puis (optionnellement) formaté par le LLM
-5. **Le texte est injecté** automatiquement à la position du curseur
-
-Fonctionne dans Word, VS Code, navigateur, terminal, etc.
-
-## Architecture
-
-```
-src/
-├── main.js                 # Processus principal Electron, IPC, fenêtres, tray
-├── config.js               # Gestion config (config.json + seed .env)
-├── stt-service.js          # Transcription audio via Groq/OpenRouter (Whisper)
-├── formatting-service.js   # Formatage LLM (ponctuation, nombres, structure)
-├── shortcut.js             # Hooks clavier globaux (uiohook-napi)
-├── keyboard-inject.js      # Injection texte (clipboard + Ctrl+V, fallback PowerShell)
-├── renderer.js             # UI overlay, capture audio, visualisation forme d'onde
-├── settings-renderer.js    # UI fenêtre de paramètres
-├── index.html              # HTML fenêtre overlay
-├── settings.html           # HTML fenêtre paramètres
-├── preload.js              # Bridge IPC fenêtre principale
-├── preload-settings.js     # Bridge IPC fenêtre paramètres
-├── styles.css              # Styles overlay
-└── settings.css            # Styles paramètres
-
-assets/
-└── tray-icon.png           # Icône barre des tâches
+```env
+STT_PROVIDER=groq                  # groq | openrouter
+GROQ_API_KEY=your_key_here
+OPENROUTER_API_KEY=                # if provider = openrouter
+STT_MODEL=whisper-large-v3
+STT_LANGUAGE=fr                    # fr, en, es, de, it, pt, ja, zh, ko, ar
 ```
 
-### Stack technique
+> ⚠️ Never commit your `.env` — it contains your API keys.
 
-- **Electron 35** — framework desktop
-- **uiohook-napi** — capture raccourcis clavier au niveau OS
-- **@nut-tree-fork/nut-js** — automatisation clavier pour injection texte
-- **Groq API** — STT (Whisper) + formatage (llama-3.3-70b-versatile)
-- **OpenRouter API** — STT alternatif (Whisper)
-- **Web Audio API + Canvas** — capture micro et visualisation
-
-## Build
+### Run
 
 ```bash
-# Windows — installeur .exe (NSIS)
-npm run build:win
-
-# macOS — image .dmg
-npm run build:mac
+npm start
 ```
 
-Les fichiers générés sont dans le dossier `dist/`.
+The icon appears in the system tray. Hold your shortcut and speak.
+
+### Build a distributable
+
+```bash
+npm run build:win    # → .exe installer (NSIS)
+npm run build:mac    # → .dmg image
+```
+
+Output files land in `dist/`.
+
+---
+
+## Repo layout
+
+```
+.
+├── README.md
+├── CLAUDE.md                      ← AI agent instructions (Graphify workflow)
+├── .env.example                   ← environment variable template
+│
+├── src/
+│   ├── main.js                    ← main Electron process, IPC, windows, tray
+│   ├── config.js                  ← config management (config.json + .env seed)
+│   ├── stt-service.js             ← audio transcription (Groq / OpenRouter → Whisper)
+│   ├── formatting-service.js      ← LLM formatting (punctuation, numbers, structure)
+│   ├── shortcut.js                ← global keyboard hooks (uiohook-napi)
+│   ├── keyboard-inject.js         ← text injection (clipboard + Ctrl+V, PS fallback)
+│   ├── renderer.js                ← overlay UI, audio capture, waveform
+│   ├── settings-renderer.js       ← settings window UI
+│   ├── preload.js                 ← IPC bridge for the main window
+│   ├── preload-settings.js        ← IPC bridge for the settings window
+│   ├── index.html                 ← floating overlay HTML
+│   ├── settings.html              ← settings window HTML
+│   ├── styles.css                 ← overlay styles
+│   └── settings.css               ← settings styles
+│
+├── graphify-out/                  ← codebase knowledge graph
+│   ├── GRAPH_REPORT.md            ← report: communities, God Nodes, key relations
+│   └── graph.json                 ← full graph (modules + edges)
+│
+├── assets/
+│   └── tray-icon.png
+│
+├── launch.js                      ← alternative launch script
+└── test-formatting.js             ← formatting service tests
+```
+
+---
+
+## Codebase knowledge graph (Graphify)
+
+The project ships with a **knowledge graph** generated by [Graphify](https://github.com/graphify) that maps module communities and their dependencies. It lets AI agents (and humans) navigate the codebase without reading every file upfront.
+
+Identified communities: `Speech Transcription` · `Formatting Service` · `Shortcut Handling` · `Configuration Module`
+
+To update the graph after significant code changes:
+
+```bash
+/graphify . --update
+```
